@@ -1,6 +1,6 @@
 /* Each color is light-dark(light theme, dark theme). color-scheme picks the side: the system
    setting, unless Settings' Dark or Light sets data-theme. It also themes native
-   parts such as checkboxes, dropdown lists and scrollbars. */
+   parts such as checkboxes, dropdown lists, and scrollbars. */
 :root {
   color-scheme: light dark;
   --bg: light-dark(#f6f7f9, #121418);

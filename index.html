@@ -9,12 +9,13 @@
 </head>
 <body>
   <header class="topbar">
-    <h1 title="v1.0.7">Playnite Utility</h1>
+    <h1 title="v1.0.8">Playnite Utility</h1>
     <nav id="tabs" class="tabs" role="tablist">
-      <button class="tab active" data-tab="status" role="tab" aria-selected="true">Set Completion Status</button>
+      <button class="tab active" data-tab="status" role="tab" aria-selected="true">Set completion status</button>
       <button class="tab" data-tab="tag" role="tab" aria-selected="false">Tag</button>
       <button class="tab" data-tab="hide" role="tab" aria-selected="false">Hide/un-hide</button>
       <button class="tab" data-tab="filter" role="tab" aria-selected="false">Filter</button>
+      <button class="tab" data-tab="modified" role="tab" aria-selected="false">Modified</button>
       <button class="tab" data-tab="diff" role="tab" aria-selected="false">Diff</button>
     </nav>
     <button id="export-open" class="btn" title="Export to Playnite">
@@ -63,10 +64,10 @@
             <select id="source-filter"><option value="">&lt;ANY&gt;</option></select>
           </label>
           <input type="search" id="filter" placeholder="Filter by name">
-          <label data-mode="status tag hide filter">Tag:
+          <label data-mode="status tag hide filter modified">Tag:
             <input type="search" id="tag-filter" placeholder="Filter by tag" size="12">
           </label>
-          <select id="hidden-filter" data-mode="status tag diff">
+          <select id="hidden-filter" data-mode="status tag modified diff">
             <option value="all">Show all</option>
             <option value="hidden">Show hidden</option>
             <option value="not-hidden">Show not hidden</option>
@@ -76,7 +77,7 @@
           <label data-mode="diff"><input type="checkbox" id="compare-time" checked> Compare time played</label>
         </div>
         <div data-mode="status tag hide">
-          <label data-mode="status">Target Completion Status
+          <label data-mode="status">Target completion status
             <select id="target">
               <option>Abandoned</option>
               <option>Beaten</option>
@@ -107,6 +108,11 @@
         </section>
       </div>
 
+      <section class="list" data-mode="modified">
+        <h2 id="head-m"></h2>
+        <div class="scroll"><table class="games"><thead><tr></tr></thead><tbody id="modified-body"></tbody></table></div>
+      </section>
+
       <section class="list" data-mode="diff">
         <div class="scroll">
           <table class="diff">
@@ -134,15 +140,16 @@
     <details id="about">
     <summary>What is this page?</summary>
     <p>
-      It gives many games the same <strong>Completion Status</strong>, adds or removes a <strong>tag</strong>, or
+      It gives many games the same <strong>completion status</strong>, adds or removes a <strong>tag</strong>, or
       <strong>hides</strong> them, in a few clicks, then saves the result as a new CSV. The
-      <strong>Filter</strong> tab instead splits the games into two CSVs, and the <strong>Diff</strong> tab
-      lines them up against a second export and copies values between the two. It runs only in this browser;
+      <strong>Filter</strong> tab instead splits the games into two CSVs, the <strong>Modified</strong> tab
+      lists the games you changed and undoes single values, and the <strong>Diff</strong> tab lines the
+      games up against a second export and copies values between the two. It runs only in this browser;
       nothing is uploaded. Games whose <span class="mono">Hidden</span> is <span class="mono">True</span>
       are left out of <strong>Filter</strong> unless <strong>Include hidden</strong> is ticked.
     </p>
     <ol>
-      <li data-mode="status tag hide filter">Drop a Playnite export (from Library Exporter Advanced) on the box.</li>
+      <li data-mode="status tag hide filter modified">Drop a Playnite export (from Library Exporter Advanced) on the box.</li>
       <li data-mode="diff">Drop two Playnite exports. The <strong>working list</strong>, the one the other tabs edit,
         goes on the right box. The <strong>diff against list</strong>, such as an older export, goes on the left box.
         Both boxes stay until both lists are in. A box with a list shows its counts; click it or drop again to
@@ -150,24 +157,24 @@
       <li data-mode="diff">Each row shows one game from both lists side by side, matched by name and store, sorted
         by name. Values that differ are in bold blue. A game in only one list reads <strong>Not in this list</strong>
         on the other side.</li>
-      <li data-mode="diff">Click a game's left side to copy its Completion Status, Tags and Hidden to the right, or its
+      <li data-mode="diff">Click a game's left side to copy its Completion status, Tags, and Hidden to the right, or its
         right side to copy them to the left. A game missing on the other side is copied whole, as a new row.
         Changed values are highlighted.</li>
-      <li data-mode="diff"><strong>Compare time played</strong>, ticked at the start, compares Time Played too, in
-        the hours shown, and a click copies it with the rest. The script below doesn't apply Time Played, so a
+      <li data-mode="diff"><strong>Compare time played</strong>, ticked at the start, compares Time played too, in
+        the hours shown, and a click copies it with the rest. The script below doesn't apply Time played, so a
         copied one changes only the CSV. Untick it to ignore play time.</li>
-      <li data-mode="diff"><strong>Filter by status</strong>, <strong>Source:</strong>, <strong>Filter by name</strong>
+      <li data-mode="diff"><strong>Filter by status</strong>, <strong>Source:</strong>, <strong>Filter by name</strong>,
         and <strong>Show all</strong> keep a row when either side passes. <strong>Show only diff</strong> keeps games
         that differ, are in one list only, or that you changed.</li>
       <li data-mode="diff">Click <strong>Export diff against (original) list</strong> or <strong>Export working (new) list</strong>,
         above each side, to download
         <span class="mono">games-diff-against_YYYYMMDD_HHMM.csv</span> or
         <span class="mono">games-diff_YYYYMMDD_HHMM.csv</span>, with every column of that list.</li>
-      <li data-mode="status">Pick the <strong>Target Completion Status</strong>.</li>
+      <li data-mode="status">Pick the <strong>Target completion status</strong>.</li>
       <li data-mode="tag">Type the tag in <strong>Tag name</strong>.</li>
       <li data-mode="hide">Hidden games are on the right.</li>
       <li data-mode="filter">Set any of <strong>Filter by status</strong>, <strong>Source:</strong>,
-        <strong>Filter by name</strong> and <strong>Tag:</strong>. Games that pass all of them are matched, on the right; empty
+        <strong>Filter by name</strong>, and <strong>Tag:</strong>. Games that pass all of them are matched, on the right; empty
         filters match everything. The rest are unmatched, on the left.</li>
       <li data-mode="filter"><strong>Include hidden</strong>, ticked at the start, keeps games whose
         <span class="mono">Hidden</span> is <span class="mono">True</span>. Untick it to leave them out of both lists
@@ -176,6 +183,13 @@
         <span class="mono">games-unmatched_YYYYMMDD_HHMM.csv</span> or
         <span class="mono">games-matched_YYYYMMDD_HHMM.csv</span>, with every column of the dropped file.
         Nothing changes in Playnite, so there is no script.</li>
+      <li data-mode="modified">The list holds only the games you changed on this page, on any tab, in file order.
+        Each changed value is highlighted and reads like <span class="mono">Playing → Completed</span>; a
+        removed tag shows struck through.</li>
+      <li data-mode="modified">Click a highlighted Hidden, Completion status, Time played, or Tags value to put
+        back the value from the file. A game with nothing left changed leaves the list.</li>
+      <li data-mode="modified"><strong>Filter by status</strong>, <strong>Source:</strong>, <strong>Filter by
+        name</strong>, <strong>Tag:</strong>, and <strong>Show all</strong> narrow the list.</li>
       <li data-mode="status tag hide">Narrow both lists with <strong>Filter by name</strong> and <strong>Source:</strong>. <strong>Filter by status</strong> and <strong>Tag:</strong>, which keeps games whose tags contain the text, narrow only the left list.</li>
       <li data-mode="status tag"><strong>Show all</strong> can narrow both lists to hidden or not hidden games.</li>
       <li data-mode="status tag hide">Click a game on the left to mark it. Click a game on the right to
@@ -187,7 +201,7 @@
     </ol>
     </details>
 
-    <div data-mode="status tag hide diff">
+    <div data-mode="status tag hide modified diff">
     <h2>Import it back into Playnite</h2>
     <p>
       Playnite cannot import a CSV, so a short script in Playnite's built-in PowerShell console
@@ -218,7 +232,7 @@
       <span class="ps-row"><label><input type="checkbox" id="ps-modified"> List only modified entries</label>
         <span id="ps-unmodified" class="warn">The list hasn't been modified.</span></span>
       <label class="ps-row ps-fill">Exported CSV file <input id="ps-path" placeholder="Full path of the exported .csv"></label>
-      <label><input type="checkbox" id="ps-status"> Set Completion Status</label>
+      <label><input type="checkbox" id="ps-status"> Set completion status</label>
       <span class="ps-row ps-fill"><label><input type="checkbox" id="ps-tag"> Set tags:</label>
         <label class="ps-row ps-fill">add <input id="ps-tags" placeholder="RPG, Co-op"></label>
         <label>remove <input id="ps-untags" placeholder="Demo"></label>
@@ -232,7 +246,7 @@
     <ul>
       <li>A game matches a row when both the name and the store (<span class="mono">Sources</span>) match.
         Upper or lower case and spaces at the start and end are ignored.</li>
-      <li><strong>Set Completion Status</strong> gives each game the status in its row, where they differ.</li>
+      <li><strong>Set completion status</strong> gives each game the status in its row, where they differ.</li>
       <li><strong>Set tags</strong> adds each tag under <strong>add</strong> to the games whose
         <span class="mono">Tags</span> contain it, creating the tag in Playnite if it's new, and removes each
         tag under <strong>remove</strong> from the games whose <span class="mono">Tags</span> lack it. Tags in
@@ -247,7 +261,7 @@
       <li>The last line reports counts. <strong>matched 0</strong> means
         <span class="mono">$PlayniteApi</span> wasn't loaded: redo step 3. <strong>matched</strong> should be
         close to <strong>rows</strong> (the games in the CSV, or listed in the script); much lower means names or stores don't match. If Playnite hasn't
-        changed since the export you dropped here, <strong>status</strong>, <strong>tagged</strong> and
+        changed since the export you dropped here, <strong>status</strong>, <strong>tagged</strong>, and
         <strong>hidden</strong> should equal the "changed" count each tab showed.</li>
     </ul>
     </div>

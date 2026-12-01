@@ -47,7 +47,7 @@ For code comments:
 - Add a worked numeric example only for non-obvious math (scaling, units, bit layouts).
 - Keep comments as short as the point allows; "Simple", "Minimal", "Easy to understand", and "DRY" still apply.
 
-Audience: someone with a BS in EE who remembers the fundamentals (circuits, signals, calculus, basic probability and statistics) but not every formula or every field's jargon. Write for a sharp engineer outside the specialty.
+Audience: someone with a BS in EE who remembers the fundamentals (circuits, signals, calculus, and basic probability and statistics) but not every formula or every field's jargon. Write for a sharp engineer outside the specialty.
 
 Goal: as simple as possible, without saying anything false.
 
@@ -78,7 +78,8 @@ Goal: as simple as possible, without saying anything false.
 
 - LF line endings everywhere except `*.csv`, which keep CRLF because they're Playnite (Windows) exports; never introduce CRLF elsewhere.
 - New languages or toolchains extend `.gitignore` and `.gitattributes` — no parallel ignore files. Keep new entries consistent with existing ones.
-- The page must work from `file://`: load other files only with plain `<link>`, `<script>` and `<img>`. `fetch`, CSS `mask-image` and an external SVG `<use>` can be blocked there.
+- The page must work from `file://`: load other files only with plain `<link>`, `<script>`, and `<img>`. `fetch`, CSS `mask-image`, and an external SVG `<use>` can be blocked there.
+- English prose (UI text, docs, comments, commit messages) uses the Oxford comma: "A, B, and C".
 - As the template becomes a real project, add build, test, and run commands here.
 
 ## Development environment

@@ -1,8 +1,9 @@
 /* Playnite Utility (index.html) — vanilla JS, no dependencies. Helpers first, then the page.
- * On the three Set tabs (Set Completion Status, Tag, Hide/un-hide), clicking a game moves it
+ * On the three Set tabs (Set completion status, Tag, Hide/un-hide), clicking a game moves it
  * between list A (without the target) and list B (with the target); the tab picks the target:
  * a Completion Status, a tag, or hidden.
  * The Filter tab edits nothing: it splits games into unmatched (A) and matched (B).
+ * The Modified tab lists the games that differ from the file and undoes one cell per click.
  * The Diff tab lines the working list up against a second export and copies values between them.
  */
 
@@ -189,8 +190,8 @@ function wireDropzone(zoneId, inputId, onFile) {
   };
 
   // The columns every table shows, in order, as [key in col, label].
-  const COLUMNS = [['name', 'Name'], ['hidden', 'Hidden'], ['status', 'Completion Status'],
-                   ['source', 'Sources'], ['time', 'Time Played'], ['tags', 'Tags']];
+  const COLUMNS = [['name', 'Name'], ['hidden', 'Hidden'], ['status', 'Completion status'],
+                   ['source', 'Sources'], ['time', 'Time played'], ['tags', 'Tags']];
   const labelCells = () => COLUMNS.map(([, label]) => Object.assign(document.createElement('th'), { textContent: label }));
   document.querySelectorAll('.games thead tr').forEach(tr => tr.append(...labelCells()));
   $('diff-labels').append(...labelCells(), ...labelCells()); // Diff's two lists side by side
@@ -513,7 +514,7 @@ function wireDropzone(zoneId, inputId, onFile) {
   });
 
   // Hide/un-hide shows every game. Filter shows hidden ones only while Include hidden is ticked.
-  // The other two Set tabs and Diff follow the Show box. c: the row's column map.
+  // The other two Set tabs, Modified, and Diff follow the Show box. c: the row's column map.
   function shown(r, c = col) {
     const hidden = r[c.hidden] === 'True';
     if (mode === 'hide') return true;
@@ -523,8 +524,9 @@ function wireDropzone(zoneId, inputId, onFile) {
   }
 
   // The four filters. On the Set tabs bothOk (name, source) narrows both lists and otherOk
-  // (status, tag) only list A. On Filter a game is matched when it passes all four, and on Diff a
-  // side passes when it does (Tag: is off there). c: the column map of the rows being tested.
+  // (status, tag) only list A. On Filter a game is matched, and on Modified listed, when it passes
+  // all four, and on Diff a side passes when it does (Tag: is off there). c: the column map of the
+  // rows being tested.
   function filters(c = col) {
     const q = $('filter').value.trim().toLowerCase();
     const sf = $('status-filter').value; // '' for <ANY>
@@ -547,6 +549,7 @@ function wireDropzone(zoneId, inputId, onFile) {
   function render() {
     if ($('app').hidden) return; // no file yet
     if (mode === 'diff') return renderDiff();
+    if (mode === 'modified') return renderModified();
     const m = MODES[mode];
     const c = header.indexOf(m.column); // -1 on Filter
     const t = m.target();
@@ -618,15 +621,20 @@ function wireDropzone(zoneId, inputId, onFile) {
 
   // ---------- Diff tab ----------
   // Side a (left) is the diff against list, side b (right) the working list. diffKeys: the
-  // columns compared and copied.
+  // columns compared and copied. EDIT_KEYS: every column the page can change in a row it read.
   const DIFF_KEYS = ['status', 'tags', 'hidden'];
-  const diffKeys = () => ($('compare-time').checked ? [...DIFF_KEYS, 'time'] : DIFF_KEYS);
+  const EDIT_KEYS = [...DIFF_KEYS, 'time'];
+  const diffKeys = () => ($('compare-time').checked ? EDIT_KEYS : DIFF_KEYS);
 
   // Tags in another order are the same tags, and times that show the same hours are the same.
   function same(k, x, y) {
     const norm = v => (k === 'tags' ? tagList(v).sort().join(TAG_SEP) : k === 'time' ? hoursText(v) : v);
     return norm(x) === norm(y);
   }
+
+  // Does row r differ in a shown column from o, the same row as read from its file? c: their
+  // column map. A row Diff added has an empty file row, so it does.
+  const edited = (r, o, c) => COLUMNS.some(([k]) => r[c[k]] !== o[c[k]]);
 
   // Pairs each game in other with the same game in rows, sorted by name, then store. A game
   // matches by name, ignoring case and outer spaces, plus store: the Export script's rule. The
@@ -671,9 +679,9 @@ function wireDropzone(zoneId, inputId, onFile) {
         : { c: lists[s].col, r: lists[s].rows[i], o: lists[s].original[i] }));
       const [a, b] = sides;
       const differs = k => a !== null && b !== null && !same(k, a.r[a.c[k]], b.r[b.c[k]]);
-      const edited = x => x !== null && COLUMNS.some(([k]) => x.r[x.c[k]] !== x.o[x.c[k]]);
       if (!sides.some((x, s) => x && shown(x.r, x.c) && fs[s].matches(x.r))) return;
-      if ($('only-diff').checked && a && b && !keys.some(differs) && !sides.some(edited)) return;
+      if ($('only-diff').checked && a && b && !keys.some(differs)
+        && !sides.some(x => x && edited(x.r, x.o, x.c))) return;
 
       const tr = body.appendChild(document.createElement('tr'));
       tr.dataset.p = p;
@@ -719,6 +727,42 @@ function wireDropzone(zoneId, inputId, onFile) {
     }
     if (s) otherDirty = true;
     else dirty = true;
+    render();
+    refocusFilter();
+  });
+
+  // ---------- Modified tab ----------
+  // The working list's games that differ from its file, in file order. A changed cell is
+  // highlighted, as on Diff, and reads old → new. A click on one in EDIT_KEYS undoes it; Name and
+  // Sources differ only in a row Diff added, whose file row is empty, so they can't be clicked.
+  function renderModified() {
+    const f = filters();
+    const body = document.createDocumentFragment();
+    rows.forEach((r, i) => {
+      const o = original[i];
+      if (!edited(r, o, col) || !shown(r) || !f.matches(r)) return;
+      const tr = body.appendChild(document.createElement('tr'));
+      tr.dataset.i = i;
+      for (const [k] of COLUMNS) {
+        const td = tr.insertCell();
+        const [v, ov] = [r[col[k]], o[col[k]]];
+        td.append(k === 'tags' ? MODES.tag.cell(v, ov) : SET_VALUE.cell(cellText(k, v), cellText(k, ov)));
+        td.classList.toggle('changed', v !== ov);
+        if (v !== ov && EDIT_KEYS.includes(k)) td.dataset.k = k;
+      }
+    });
+    $('head-m').textContent = 'Modified (' + body.children.length + ') · click a highlighted value to undo it';
+    $('modified-body').replaceChildren(body);
+  }
+
+  // A click on a changed cell puts back the value it had in the file.
+  $('modified-body').addEventListener('click', e => {
+    const td = e.target.closest('td[data-k]');
+    if (!td) return;
+    const i = +td.parentElement.dataset.i;
+    const c = col[td.dataset.k];
+    rows[i][c] = original[i][c];
+    dirty = true;
     render();
     refocusFilter();
   });
