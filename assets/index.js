@@ -738,9 +738,12 @@ function wireDropzone(zoneId, inputId, onFile) {
   function renderModified() {
     const f = filters();
     const body = document.createDocumentFragment();
+    let changed = 0; // every changed game, as on the edit tabs, even those the filters hide
     rows.forEach((r, i) => {
       const o = original[i];
-      if (!edited(r, o, col) || !shown(r) || !f.matches(r)) return;
+      if (!edited(r, o, col)) return;
+      changed++;
+      if (!shown(r) || !f.matches(r)) return;
       const tr = body.appendChild(document.createElement('tr'));
       tr.dataset.i = i;
       for (const [k] of COLUMNS) {
@@ -753,6 +756,7 @@ function wireDropzone(zoneId, inputId, onFile) {
     });
     $('head-m').textContent = 'Modified (' + body.children.length + ') · click a highlighted value to undo it';
     $('modified-body').replaceChildren(body);
+    $('changed').textContent = changed + ' changed';
   }
 
   // A click on a changed cell puts back the value it had in the file.
@@ -778,7 +782,7 @@ function wireDropzone(zoneId, inputId, onFile) {
   $('only-diff').addEventListener('change', render);
   $('compare-time').addEventListener('change', render);
 
-  // The working list: Export .csv on the Set tabs, Export working (new) list on Diff.
+  // The working list: Export .csv on the Set tabs and Modified, Export working (new) list on Diff.
   function exportWorking() {
     const name = 'games-' + mode + '_' + timestamp() + '.csv';
     download(name, toCSV([header, ...rows]), 'text/csv;charset=utf-8');

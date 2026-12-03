@@ -187,7 +187,7 @@ It has six tabs: **Set completion status**, **Tag**, **Hide/un-hide**, **Filter*
 1. Drop a Playnite export from section 3 onto the box.
 2. Pick the status you want to give games under **Target completion status**. The choices are Playnite's eight: `Abandoned`, `Beaten`, `Completed`, `Not Played`, `On Hold`, `Plan to Play`, `Played`, `Playing`.
 3. Type part of a name in the filter box to narrow both lists. Matching ignores case. **Source:** also narrows both lists, to one store; its choices are the stores in the dropped file. The last box on the line, **Show all** by default, narrows both lists to **Show hidden** or **Show not hidden** games; an empty `Hidden` counts as not hidden. To narrow only the left list, pick a status under **Filter by status**. It matches the status each row currently shows, and `<ANY>` turns it off. `<NO STATUS>` keeps games with an empty status. For example, target `Beaten` with filter `Played` lists only the games you've played but not yet marked `Beaten`. The **Tag:** box, right after the filter box, also narrows only the left list. It keeps games whose tags contain the typed text, ignoring case. For example, `rpg` keeps games tagged `RPG` or `Action RPG`.
-4. Click games to mark them, then click **Export .csv**. It downloads `games-status_YYYYMMDD_HHMM.csv`. **Tag** and **Hide/un-hide** name theirs `games-tag_…` and `games-hide_…`.
+4. Click games to mark them, then click **Export .csv**. It downloads `games-status_YYYYMMDD_HHMM.csv`. **Tag**, **Hide/un-hide**, and **Modified** name theirs `games-tag_…`, `games-hide_…`, and `games-modified_…`.
 
 The page shows two lists side by side:
 
@@ -222,7 +222,7 @@ The **Filter** tab changes nothing. It splits the games into two lists by the fi
 
 ### Modified tab
 
-The **Modified** tab lists only the games whose values differ from the dropped file, from edits on any tab, in file order. Each changed value is highlighted in amber, as on **Diff**, and reads like `Playing → Completed` or `False → True`. A removed tag shows struck through, like `Old, ~~RPG~~`. Clicking a highlighted `Hidden`, `Completion Status`, `Time Played`, or `Tags` value puts back the value from the file, and a game with nothing left changed leaves the list. The heading reads like `Modified (3) · click a highlighted value to undo it`.
+The **Modified** tab lists only the games whose values differ from the dropped file, from edits on any tab, in file order. Each changed value is highlighted in amber, as on **Diff**, and reads like `Playing → Completed` or `False → True`. A removed tag shows struck through, like `Old, ~~RPG~~`. Clicking a highlighted `Hidden`, `Completion Status`, `Time Played`, or `Tags` value puts back the value from the file, and a game with nothing left changed leaves the list. The heading reads like `Modified (3) · click a highlighted value to undo it`. The count next to **Export .csv** says how many games changed, including any the filters hide. **Export .csv** saves the whole working list, as on the edit tabs, as `games-modified_YYYYMMDD_HHMM.csv`.
 
 **Filter by status**, **Source:**, **Filter by name**, **Tag:**, and **Show all** narrow the list. They work as on **Set completion status**, but each narrows the one list.
 

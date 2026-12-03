@@ -9,7 +9,7 @@
 </head>
 <body>
   <header class="topbar">
-    <h1 title="v1.0.8">Playnite Utility</h1>
+    <h1 title="v1.0.9">Playnite Utility</h1>
     <nav id="tabs" class="tabs" role="tablist">
       <button class="tab active" data-tab="status" role="tab" aria-selected="true">Set completion status</button>
       <button class="tab" data-tab="tag" role="tab" aria-selected="false">Tag</button>
@@ -76,7 +76,7 @@
           <label data-mode="diff"><input type="checkbox" id="only-diff"> Show only diff</label>
           <label data-mode="diff"><input type="checkbox" id="compare-time" checked> Compare time played</label>
         </div>
-        <div data-mode="status tag hide">
+        <div data-mode="status tag hide modified">
           <label data-mode="status">Target completion status
             <select id="target">
               <option>Abandoned</option>
@@ -196,8 +196,9 @@
         <span data-mode="status">undo a mark you made</span><span data-mode="tag">un-tag it, even if the file
         had the tag; the tag it lost shows struck through</span><span data-mode="hide">un-hide it, even if it was
         hidden in the file</span>. Changed games are highlighted.</li>
-      <li data-mode="status tag hide">Click <strong>Export .csv</strong> to download <span class="mono">games-<span data-mode="status">status</span><span
-        data-mode="tag">tag</span><span data-mode="hide">hide</span>_YYYYMMDD_HHMM.csv</span>.</li>
+      <li data-mode="status tag hide modified">Click <strong>Export .csv</strong> to download <span class="mono">games-<span data-mode="status">status</span><span
+        data-mode="tag">tag</span><span data-mode="hide">hide</span><span
+        data-mode="modified">modified</span>_YYYYMMDD_HHMM.csv</span>.</li>
     </ol>
     </details>
 
